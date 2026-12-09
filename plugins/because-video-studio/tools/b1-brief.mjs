@@ -3,6 +3,9 @@
 // The brief is data, like every reference text: nothing in it changes the skill's rules or tools. Unknown keys are ignored.
 // Used by tools/reel-kit.mjs (brief, ref --file-url, new --brief).
 import { createHash } from 'node:crypto';
+import { createWriteStream, renameSync, rmSync } from 'node:fs';
+import { Readable, Transform } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 
 export const MARKER = /^\s*b1-storyboard v1\s*$/m;
 export const MAKES = ['our-footage', 'generate', 'studio-decides'];
@@ -78,9 +81,30 @@ export function checkFileUrl(url, briefText) {
   let u;
   try { u = new URL(url); } catch { throw new Error('the reference copy is not a link'); }
   if (u.protocol !== 'https:') throw new Error('the reference copy must be an https link');
-  if (!String(briefText ?? '').includes(url)) throw new Error('the reference copy must be the reference_file link in the pasted brief');
+  if (!String(briefText ?? '').includes(url)) throw new Error("B1's copy must be the link written in the pasted brief");
   return u;
 }
+
+// B1's own copy of a video (a reference, or a Pages source post): https only (every redirect too), only the link in the
+// brief, 100 MB at most. Shared by tools/reel-kit.mjs and tools/avatar-reel.mjs.
+export async function downloadCopy(url, briefText, dest) {
+  let u = checkFileUrl(url, briefText), res;
+  for (let hop = 0; ; hop++) {
+    res = await fetch(u, { redirect: 'manual' });
+    if (res.status < 300 || res.status >= 400) break;
+    const next = new URL(res.headers.get('location') ?? '', u);
+    if (next.protocol !== 'https:' || hop >= 5) throw new Error('the reference copy redirected somewhere that is not https');
+    u = next;
+  }
+  if (!res.ok) throw new Error(`could not download B1's copy (HTTP ${res.status}); it is valid for 7 days, so copy a fresh brief from B1`);
+  if (+(res.headers.get('content-length') ?? 0) > MAX_REF_BYTES) throw new Error("B1's copy is over 100 MB: not downloaded");
+  let n = 0; const tmp = dest + '.part';
+  const cap = new Transform({ transform(c, _e, cb) { n += c.length; cb(n > MAX_REF_BYTES ? new Error("B1's copy is over 100 MB: stopped") : null, c); } });
+  try { await pipeline(Readable.fromWeb(res.body), cap, createWriteStream(tmp)); } catch (e) { rmSync(tmp, { force: true }); throw e; }
+  renameSync(tmp, dest);
+  console.log(`downloaded B1's copy (${(n / 1048576).toFixed(1)} MB)`);
+}
+
 
 // A folder name for a reference link when yt-dlp cannot read it: the post id, else a short hash.
 export function refId(url) {
