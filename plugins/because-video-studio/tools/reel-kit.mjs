@@ -27,13 +27,11 @@
 //   cut <video> [--fmt 9x16] [--draft]     (footage) tools/footage-cut.py: the takes cut to the beats, the film's words on top
 //   check / approve                        (footage) timing of the cut against the reference; voice, music, mix, every format
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, copyFileSync, createWriteStream, renameSync, rmSync, appendFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, copyFileSync, rmSync, appendFileSync } from 'node:fs';
 import { join, dirname, resolve, relative, basename, extname } from 'node:path';
-import { Readable, Transform } from 'node:stream';
-import { pipeline } from 'node:stream/promises';
 import { STUDIO, PY, openFile } from './paths.mjs';
 import { launch, openFilm, autoSandbox } from './film-page.mjs';
-import { parseBrief, snapBeats, checkFileUrl, refId, MAX_REF_BYTES } from './b1-brief.mjs';
+import { parseBrief, snapBeats, refId, downloadCopy } from './b1-brief.mjs';
 import { storyboardHtml } from './storyboard-page.mjs';
 
 const T = (f) => join(STUDIO, 'tools', f);
@@ -57,25 +55,6 @@ const mapEnds = (vd) => existsSync(join(vd, 'docs', 'concept-map.yaml'))
 const flag = (k) => { const i = pos.indexOf('--' + k); return i >= 0 ? pos[i + 1] : undefined; };
 const readBrief = (f) => { const text = readFileSync(resolve(STUDIO, f), 'utf8'), b = parseBrief(text);
   if (!b) throw new Error('no b1-storyboard v1 block with beats in that brief: use the normal path'); return { text, b }; };
-
-// B1's own copy of the reference: https only (every redirect too), only the link in the brief, 100 MB at most
-async function downloadCopy(url, briefText, dest) {
-  let u = checkFileUrl(url, briefText), res;
-  for (let hop = 0; ; hop++) {
-    res = await fetch(u, { redirect: 'manual' });
-    if (res.status < 300 || res.status >= 400) break;
-    const next = new URL(res.headers.get('location') ?? '', u);
-    if (next.protocol !== 'https:' || hop >= 5) throw new Error('the reference copy redirected somewhere that is not https');
-    u = next;
-  }
-  if (!res.ok) throw new Error(`could not download B1's copy (HTTP ${res.status}); it is valid for 7 days, so copy a fresh brief from B1`);
-  if (+(res.headers.get('content-length') ?? 0) > MAX_REF_BYTES) throw new Error("B1's copy is over 100 MB: not downloaded");
-  let n = 0; const tmp = dest + '.part';
-  const cap = new Transform({ transform(c, _e, cb) { n += c.length; cb(n > MAX_REF_BYTES ? new Error("B1's copy is over 100 MB: stopped") : null, c); } });
-  try { await pipeline(Readable.fromWeb(res.body), cap, createWriteStream(tmp)); } catch (e) { rmSync(tmp, { force: true }); throw e; }
-  renameSync(tmp, dest);
-  console.log(`downloaded B1's copy (${(n / 1048576).toFixed(1)} MB)`);
-}
 
 async function ref(client, url, { fileUrl, brief } = {}) {
   if (!/^https?:\/\//.test(url)) throw new Error('the reference must be a web link (Instagram, YouTube, ...)');
