@@ -40,6 +40,7 @@ Full step-by-step guide: the "Because Video Studio: install and test" Google Doc
 | "Cut the pauses", "add captions", "make it vertical" | `edit`: one job on existing footage |
 | "Make this recording sound like a close mic" | `voice` |
 | "Turn this talk into a paper-collage reel" | `vox` |
+| "Make an AI influencer reel in Hinglish" | `ai-influencer`: create a realistic character, then scene, voice, shots, edit and labelling |
 
 Videos and clients live in `Documents/Because Studio/clients/` on each computer. Updates never touch them.
 
