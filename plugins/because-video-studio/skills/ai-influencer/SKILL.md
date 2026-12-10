@@ -1,68 +1,87 @@
 ---
 name: ai-influencer
-description: Make a realistic UGC-style AI influencer talking video for a Team Because client, especially in Hindi or Hinglish for India - a persona with a fixed look and voice who speaks to camera like a real creator. Use whenever someone asks for an AI influencer, AI persona, virtual creator, AI avatar reel, talking-head reel with a made-up presenter, a Hinglish voiceover for a character, or wants a character's voice, script, body movement or HeyGen motion prompts planned and checked, even if they never say "influencer". Not for a HeyGen presenter built from a B1 Pages brief (that is avatar-reel) and not for a real person's footage (that is edit).
+description: Create a realistic AI character (avatar, AI influencer, virtual presenter, persona) and make talking videos with it, start to finish - from a reference photo or reel, through the character's look, approval and character sheet, to background and outfit, a matching voice, HeyGen video in several shots, edit and AI label. Especially Hindi or Hinglish for India. Use whenever someone asks for an AI influencer, AI persona, realistic avatar, AI person photo, virtual creator, avatar reel, talking-head reel with a made-up presenter, "make a character", "make another video with her", a Hinglish voiceover for a character, or a reel "like this one" with their own character, even if they never say "influencer". Not for a HeyGen presenter built from a B1 Pages brief (that is avatar-reel) and not for a real person's footage (that is edit).
 ---
 
-# AI influencer · realistic UGC talking videos
+# AI influencer · from character to finished video
 
-One persona, one voice, a script that sounds spoken, a body that acts, and a video that does not look generated. This skill
-is the playbook: how real creators speak and move, how to write and tag the script, how to prompt the voice and the
-avatar, and how to check the result before it goes out.
+A helper for making avatar videos that look and sound like a real person. It is a guide, not a checklist: suggest, ask,
+and let the person skip, reorder or bring their own material. Anyone can use any part of it. Fixed points are only these:
+nothing is generated until the person says go; paid calls name the price first; the video is labelled as AI.
 
-Evidence labels used in the references: **measured** (we measured it), **observed** (seen in frames, by eye), **official**
-(vendor docs), **tested** (we ran it and checked the result), **unverified** (a claim not yet checked by us). No video
-route has been fully tested end to end yet; say so when you report.
+Evidence labels in the references: **measured**, **observed** (seen by eye), **official** (vendor docs), **tested**,
+**unverified**. No video route has been run end to end by us yet; say so when you report.
 
 ## Find the studio
 Read `~/.because-video-studio/config.json` (Windows: `%USERPROFILE%\.because-video-studio\config.json`) for `workspace`.
-Work from the workspace. Keep each client's persona in `clients/<client>/influencer/<persona>.md`: the canonical image
-path, the ElevenLabs voice id and name, the HeyGen avatar id, the prop, the tone, and the script style. Read it first when
-it exists; write it once the person has chosen a look and a voice, so the next video does not start from zero. Client facts
-(names, products, offers, dates) come only from `clients/<client>/` and the person's message, never from this skill.
+Keep each character in `clients/<client>/influencer/<persona>.md`: approved image and character sheet, signature feature,
+voice, prop, tone, and a log of videos made. Read it first when it exists. Client facts (names, products, offers, dates)
+come only from `clients/<client>/` and the person's message, never from this skill.
+
+## Which path?
+Ask once, plainly: **new character, existing character, or "make it like this reel"?**
+- **New character**: Part A, then Part B.
+- **Existing character**: skip to Part B. Only background, outfit, script and voice are needed.
+- **Reference reel**: see `references/multi-shot-and-reference-reels.md`; read the reel, then Part A or B as needed.
+
+## Part A · Create the character (once)
+1. **Reference** (optional): the person uploads any image(s) and says what each is for: look and light, face (only with
+   consent or a made-up person), outfit, hair, background. Read the light and mood from it.
+2. **Questions**: gender, age, profession, region, outfit, hair, background, framing, expression, anything special.
+3. **Realism ideas**: you suggest, they choose. A signature feature (dimples, a mole, a small scar), skin that is not
+   perfect, hair that is not perfect, lived-in clothes, a real light. List and wording in `references/character-creation.md`.
+4. **Avatar draft**: show the filled prompt, generate only on "Generate", show the result, ask to approve or change.
+5. **Character sheet**: after approval, make angles, expressions and close-ups so the face stays the same in every shot.
+   Approve it.
+6. **Save** the persona file.
+
+## Part B · Make a video (every time)
+1. **Scene**: background (upload or describe) and outfit (reference or description), plus prop and aspect ratio. Build the
+   scene still and get a yes. `references/scene-setup.md`.
+2. **Script** in spoken Hinglish: short sentences, English nouns where people use them, Hindi in Devanagari and English in
+   Latin, numbers spelled as said. Only facts from the client files or the person; never invent prices, dates or claims.
+   `references/speech-audio.md`.
+3. **Voice**: you suggest voices that fit the avatar (age, region, energy, profession); the person picks by ear. HeyGen
+   voices first for easy lip sync, ElevenLabs when expression matters most. Add a short delivery style line.
+   `references/voice-and-delivery.md`, `references/elevenlabs-v4.md`.
+4. **Shots**: write a shot list (angles, framing, motion per beat), show it, get a yes. `references/movement.md`,
+   `references/multi-shot-and-reference-reels.md`.
+5. **Generate** each shot with the chosen route (HeyGen Avatar V or an audio-driven model), same voice throughout. Name the
+   total price first. `references/video-routes.md`, `references/heygen-motion.md`.
+6. **Re-roll and QA**: 3-5 takes per tricky clip, then the checklist in `references/qa-and-compliance.md`.
+7. **Edit**: join clips at natural pauses, captions in the editor (never rely on the video model for text), light punch-ins,
+   room tone, music under the voice. Use the edit skill.
+8. **Label** the video as AI (India: MeitY rules, ASCI, platform labels). Never strip labels or metadata.
+9. **Update the persona file** with what worked.
 
 ## The one idea
 A default avatar only animates the mouth. A real talker runs six layers at once: speech rhythm, gaze, head and posture,
-face, hands and props, energy arc. Realism comes from acting and imperfection, not resolution. So design the performance
+face, hands and props, energy arc. Realism comes from acting and imperfection, not resolution. Design the performance
 first (voice and body per beat), then pick the tool that can follow it.
 
-## Workflow
-1. **Persona and image.** One canonical vertical image in a phone-selfie look: real skin texture, natural daylight, a
-   believable room, a prop in one hand if you want an easy fidget. Keep it unretouched. To build a new person, follow
-   `references/realistic-avatar.md`: interview first, show the final prompt, generate only when the person replies
-   "Generate". Or use the person's own picture. `references/video-routes.md` covers what each tool does with the image.
-2. **Script in spoken Hinglish.** Short sentences, English nouns where people use them, Hindi in Devanagari and English in
-   Latin, numbers spelled as English words. Rules in `references/speech-audio.md`. Only facts the client files or the
-   person gave; never invent prices, dates, offers or claims.
-3. **Voice.** ElevenLabs v4 with audio tags, voice picked by ear (you cannot hear audio; the person chooses between
-   samples). Rules in `references/elevenlabs-v4.md`. Export MP3 for the video step.
-4. **Direct the body.** A beat-by-beat table: function of the line -> gaze, head, face, hands. Lookup in
-   `references/movement.md`.
-5. **Video.** Pick a route (HeyGen Avatar V or an audio-driven model) in `references/video-routes.md`. HeyGen motion
-   prompts: `references/heygen-motion.md`.
-6. **Re-roll and QA.** 3-5 takes per clip; run the checklist in `references/qa-and-compliance.md`.
-7. **Edit.** Cut at natural pauses, add captions in the editor (the edit skill; never rely on the video model to render
-   text), light handheld drift or punch-ins at emphasis, room tone.
-8. **Label.** Disclose the video as AI (India: MeitY rules, ASCI, platform labels). Never strip labels or metadata.
-
 ## Rules that save time
-- Paid calls ask first. ElevenLabs, HeyGen, Higgsfield and any audio-driven model: name the price, wait for a clear yes, and
-  ask again before a retry that may cost again. Never print or save API keys.
-- You cannot hear audio. Measure what you can (pace, pauses, pitch range) and ask the person to listen.
-- Prompts are the weakest lever on HeyGen; the audio and the avatar's source recording matter more.
-- Keep the video prompt free of spoken text and of any request for on-screen text; add captions later.
-- Hands holding a prop must stay still in generated video; move head, face and shoulders instead.
-- No voice cloning without documented consent. No unlabelled synthetic presenter. Never make a persona that copies a real
-  person's face or voice.
+- Paid calls ask first: ElevenLabs, HeyGen, Higgsfield, KIE or any audio-driven model. Name the price, wait for a clear
+  yes, ask again before a retry that may cost again. Never print or save API keys.
+- You cannot hear audio. Measure what you can and ask the person to listen.
+- The photo and the motion recording matter more than the prompt on HeyGen.
+- Keep video prompts free of spoken text and on-screen text; add captions later.
+- Hands holding a prop stay still in generated video; move head, face and shoulders instead.
+- Change one thing at a time when fixing the avatar, so the face does not drift.
+- No voice cloning without documented consent. No unlabelled synthetic presenter. Never copy a real person's face or voice.
 - Hand over files only. Do not post, schedule or send the video to anyone.
+- If something useful is missing from this guide, say so and offer to add it.
 
 ## Reference files (load as needed)
 
 | File | Contents |
 |---|---|
-| `references/realistic-avatar.md` | Interview, prompt template and "Generate" gate for the canonical unretouched photo |
-| `references/movement.md` | Six-layer movement model, function-to-body lookup, cross-reel findings, prop strategy |
-| `references/speech-audio.md` | Measured pace, pause and pitch benchmarks, influencer speech traits, Hinglish script rules |
-| `references/elevenlabs-v4.md` | How to prompt ElevenLabs v4 (tags, pauses, numbers, Hindi and English split) |
-| `references/heygen-motion.md` | HeyGen Avatar V motion: how it works, rules, vocabulary, prompt templates |
+| `references/character-creation.md` | Reference reading, questions, realism ideas, prompt template, approval, character sheet, persona file |
+| `references/scene-setup.md` | Background and outfit for each new video, scene still |
+| `references/voice-and-delivery.md` | Suggesting a voice from the avatar, delivery style prompts |
+| `references/multi-shot-and-reference-reels.md` | Shot list, several angles, reference-reel mode, reuse |
+| `references/movement.md` | Six-layer movement model, function-to-body lookup, prop strategy |
+| `references/speech-audio.md` | Pace, pause and pitch benchmarks, Hinglish script rules |
+| `references/elevenlabs-v4.md` | Prompting ElevenLabs v4 (tags, pauses, numbers) |
+| `references/heygen-motion.md` | HeyGen Avatar V motion: rules, vocabulary, templates |
 | `references/video-routes.md` | Tools, prices, what is tested and what is not |
 | `references/qa-and-compliance.md` | QA checklist and India labelling rules |
