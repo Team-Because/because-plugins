@@ -27,8 +27,9 @@ first (voice and body per beat), then pick the tool that can follow it.
 
 ## Workflow
 1. **Persona and image.** One canonical vertical image in a phone-selfie look: real skin texture, natural daylight, a
-   believable room, a prop in one hand if you want an easy fidget. Keep it unretouched. Make it with the image skill or the
-   person's own picture. `references/video-routes.md` covers what each tool does with the image.
+   believable room, a prop in one hand if you want an easy fidget. Keep it unretouched. To build a new person, follow
+   `references/realistic-avatar.md`: interview first, show the final prompt, generate only when the person replies
+   "Generate". Or use the person's own picture. `references/video-routes.md` covers what each tool does with the image.
 2. **Script in spoken Hinglish.** Short sentences, English nouns where people use them, Hindi in Devanagari and English in
    Latin, numbers spelled as English words. Rules in `references/speech-audio.md`. Only facts the client files or the
    person gave; never invent prices, dates, offers or claims.
@@ -58,6 +59,7 @@ first (voice and body per beat), then pick the tool that can follow it.
 
 | File | Contents |
 |---|---|
+| `references/realistic-avatar.md` | Interview, prompt template and "Generate" gate for the canonical unretouched photo |
 | `references/movement.md` | Six-layer movement model, function-to-body lookup, cross-reel findings, prop strategy |
 | `references/speech-audio.md` | Measured pace, pause and pitch benchmarks, influencer speech traits, Hinglish script rules |
 | `references/elevenlabs-v4.md` | How to prompt ElevenLabs v4 (tags, pauses, numbers, Hindi and English split) |
