@@ -1,12 +1,19 @@
 {
   "name": "because-plugins",
   "description": "Team Because plugins for Claude Code",
-  "owner": { "name": "Team Because" },
+  "owner": {
+    "name": "Team Because"
+  },
   "plugins": [
     {
       "name": "because-video-studio",
       "source": "./plugins/because-video-studio",
       "description": "Make on-brand motion videos for any Team Because client, on Mac or Windows."
+    },
+    {
+      "name": "because-print-studio",
+      "source": "./plugins/because-print-studio",
+      "description": "Print-ready files from any vector, image or mockup: editable .ai + PDF/X-4 at size, picture upscaling for hoardings. Mac or Windows."
     }
   ]
 }

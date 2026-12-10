@@ -1,0 +1,16 @@
+{
+  "name": "because-print-studio",
+  "displayName": "Because Print Studio",
+  "version": "0.1.0",
+  "description": "Turn any vector, image or mockup into an editable Illustrator file and a print-ready PDF at the exact size, with picture-sharpness checks and upscaling for hoardings.",
+  "author": {
+    "name": "Team Because"
+  },
+  "keywords": [
+    "print",
+    "pdf",
+    "illustrator",
+    "hoarding",
+    "upscale"
+  ]
+}
