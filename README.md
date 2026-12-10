@@ -62,3 +62,16 @@ Videos and clients live in `Documents/Because Studio/clients/` on each computer.
 - Every problem the team reports becomes an eval case first (`evals/<what-went-wrong>/`): it must fail before the fix and
   pass after it, so it cannot come back.
 - Keep the repo private: org sync needs it, and `tests/client-names.yaml` lists the clients.
+
+## Because Print Studio
+
+A second plugin, for print files. Ask in plain words: "make this logo print ready, 4 ft banner", "convert this poster image to an
+editable file", "check the pictures for a 4 m hoarding".
+
+| Skill | What it does |
+|---|---|
+| `vector-to-print` | SVG/PDF/AI/EPS (or a traced PNG/JPG logo) to an editable `.ai` plus a PDF/X-4 at the exact size: text outlined, strokes expanded, images embedded, CMYK, fonts installed for you. Checks each picture's ppi at the finished size and enlarges low-resolution ones (`--upscale-images`) for hoardings, banners and posters. |
+| `image-to-print` | A flat image or a mockup photo to an editable layered SVG (live text in a matched font) and then the print files. Enlargement follows the print size. |
+
+Needs Illustrator for the best result; without it the free Inkscape + Ghostscript engine is used (no bleed, no true PDF/X-4). Claude asks before installing anything.
+Tested on a Mac with Illustrator; Windows and the Real-ESRGAN (AI) upscaler are not tested yet. Pages over about 5 m need a 1:10 model or panels.
