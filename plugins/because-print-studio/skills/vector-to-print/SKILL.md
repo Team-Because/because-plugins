@@ -65,7 +65,7 @@ handheld (cards, flyers) 300 | poster 200 | display (standee, backdrop, stall pa
 - Two enlargers. **Smooth** (always there): clean edges, **adds no detail**; fine to ~4x for banners/hoardings, soft beyond. **Real-ESRGAN** (AI, free): redraws plausible detail on photos; install once with `VP setup --upscaler --yes` (about 50 MB from github.com/xinntao/Real-ESRGAN; ask first; needs a GPU, Apple Silicon is fine). It is used automatically when present. Anything over 8x is refused: ask for a bigger original. Faces/small text in AI-enlarged photos can change; look at them.
 - Third-party enlargers connected in this session (Higgsfield, Adobe, Canva...) upload the picture to a third party: only with a clear yes for that picture.
 - Vector parts and live text stay sharp at any size; only the pictures matter.
-- **Hoardings over about 5 m** do not fit on an Illustrator page. The build stops and says so. Use `--width <size/10> --model-scale 10` (a 1:10 model; pictures are then judged against the full size) and tell the printer "supplied at 1:10, print at 1000%", or split into panels. Confirm which the printer wants.
+- **Hoardings over 200 in (5 m)** are built automatically on Illustrator's **Large Canvas** at full size (up to 2270 in / 57 m); the PDF carries `UserUnit 10`. Opens at true size in Illustrator 2020+ and Acrobat. **Tell the user** that some older printer/RIP software ignores UserUnit and shows the page at 1/10, so they should state the finished size to the printer. Only if the printer asks for a scaled file, use `--width <size/10> --model-scale 10`. Never hand-write a PDF with a page over 200 in: Illustrator cuts it off at 200 in.
 
 ## 7. Inspect, then build
 1. `VP inspect "<file>" --work "<job>"` (changes nothing). Read the report and look at `inspect/source_art.png`. Check artboard vs art size, fonts, links, image ppi, strokes.
@@ -89,7 +89,13 @@ Finished size (in, ft-in, mm) - what was done (text outlined, strokes expanded, 
 ## Honest limits
 - Tested on macOS + Illustrator 2027. The Windows runner (COM via `cscript`) and the Inkscape + Ghostscript engine are written but **not tested on a real Windows machine or without Illustrator**: say so if a run fails there, and keep the printer-facing claims modest.
 - External linked images inside an SVG were mispositioned by Illustrator in testing (about 2x); prefer embedded images and always compare the preview.
-- Upscaling: Real-ESRGAN path is written but untested here (no download was made); the smooth path is tested. `--upscale-images` works for SVG sources only. The 1:10 route for pages over 5 m is untested beyond the size check.
+- Upscaling: both the smooth path and Real-ESRGAN (macOS, installed with `setup --upscaler --yes`) are now tested; `--upscale-images` works for SVG sources only. The 1:10 route for pages over 5 m is tested (24 in wide model of a 20 ft hoarding, 4 ratios). Known failure: a very large enlargement (~7x, ~12,000 px wide) gave a blank Illustrator PDF with the render check at 97% different. Keep embedded pictures to about 7,200 px across and always check the preview and the render-check percentage.
 - Multi-artboard files: only single-artboard tested for sizing; only artboard 1 is previewed.
 - No cut lines, crop marks, or dielines (use stall-cutout-export for cut-outs). No Pantone lookup. No design layout.
 - Fonts come from Google Fonts (open licences). Commercial fonts (Gotham, Helvetica...) are never downloaded from elsewhere; the free match is a look-alike, not the same font.
+
+## Stall / multi-panel jobs built from scratch (field notes)
+- When the user wants "each piece separate and the right size" for a stall, write one SVG per panel in **mm units** (`width`/`height`/`viewBox` all in mm, font sizes in mm), include bleed in the canvas (25 mm each side is a safe default; confirm with the printer), then build each with `VP build panel.svg --width <canvas>mm --viewing banner --upscale-images --upscaler esrgan --auto-fonts --name "<n> <W>x<H>mm" --out "<folder>"`. `banner` (100 ppi) suits a stall read from 1 to 3 m.
+- Use the real render as the hero picture (let `--upscale-images` enlarge it), not an AI redraw. A dark logo PNG can be recoloured cream by filling its alpha channel; fine if it is about 3000 px wide and printed under ~1 m.
+- Plain rectangles need no cut file. Strokes are expanded in the PDF, so a live CutContour line would be lost: make a separate cut-line PDF for shaped cut-outs (see stall-cutout-export).
+- Make neighbouring panels join cleanly (matching gradient ends where two banners meet), then render a contact sheet of every `_Preview.jpg` and add a one-page size guide: elevation diagram plus a table of finished and bleed sizes.

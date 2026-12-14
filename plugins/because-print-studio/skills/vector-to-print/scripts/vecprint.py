@@ -161,13 +161,16 @@ def pdf_facts(path):
             pass
     big = b'\n'.join(chunks)
 
+    um = re.search(rb'/UserUnit\s+([\d.]+)', big)
+    unit_ = float(um.group(1)) if um else 1.0      # Large Canvas PDFs store the page at 1/10 with UserUnit 10
+
     def box(name):
         m = re.search(rb'/' + name + rb'\s*\[([^\]]+)\]', big)
         if not m:
             return None
         try:
             a = [float(v) for v in m.group(1).split()]
-            return {'w': a[2] - a[0], 'h': a[3] - a[1]}
+            return {'w': (a[2] - a[0]) * unit_, 'h': (a[3] - a[1]) * unit_}
         except Exception:
             return None
 
@@ -178,7 +181,7 @@ def pdf_facts(path):
         h = re.search(rb'/Height\s+(\d+)', seg)
         imgs.append((int(w.group(1)) if w else 0, int(h.group(1)) if h else 0))
     return {
-        'media': box(b'MediaBox'), 'trim': box(b'TrimBox'), 'bleed': box(b'BleedBox'),
+        'user_unit': unit_, 'media': box(b'MediaBox'), 'trim': box(b'TrimBox'), 'bleed': box(b'BleedBox'),
         'pages': len(re.findall(rb'/Type\s*/Page\b', big)),
         'fonts': len(re.findall(rb'/Type\s*/Font\b', big)),
         'images': imgs,
@@ -326,7 +329,8 @@ def show_report(rep):
         print('Artboard    : %-14s %s' % (a['name'], fmt_wh(a['w'], a['h'])))
     if rep.get('art'):
         a = rep['art']
-        print('Painted art : %s' % fmt_wh(a[2] - a[0], a[1] - a[3]))
+        k = rep.get('art_scale', 1)      # Large Canvas files report coordinates at 1/10
+        print('Painted art : %s' % fmt_wh((a[2] - a[0]) * k, (a[1] - a[3]) * k))
     print('Layers      : %s' % ', '.join(rep['layers']))
     print('Text frames : %d   fonts: %s' % (rep['textFrames'], '; '.join('%s x%d' % (k, v) for k, v in rep['fonts'].items()) or '-'))
     for f in rep.get('fontCheck', []):
@@ -376,13 +380,8 @@ def build(args):
         die('Use --size on its own, or --width / --height.')
     if args.scale and (args.size or args.width or args.height):
         die('Use --scale on its own, or a target size.')
-    big = max(cfg.get('width') or 0, cfg.get('height') or 0)
-    if big > 5080 * 72 / 25.4 + 1:
-        die('%s is larger than one Illustrator page can be (about 5 m / 200 in).\n'
-            'For a bigger hoarding use one of these (ask the printer which they want):\n'
-            '  1. Build at 1:10: pass a tenth of the size (--width %s --model-scale 10) and tell the printer "supplied at 1:10, print at 1000%%".\n'
-            '  2. Split it into panels (each under 5 m) and build each panel.\n'
-            '(Pictures are checked against the FULL size either way: use  vecprint.py images FILE --width <full size>.)' % (fmt_len(big), fmt_len(big / 10)))
+    if max(cfg.get('width') or 0, cfg.get('height') or 0) > 2270 * 72:
+        die('That is over Illustrator\'s largest page (2270 in / 57 m). Split it into panels.')
     cfg['unit'] = args.unit or ('in' if unit in ('px', 'pt') else unit)
     cfg['bleed'] = length_pt(args.bleed, 'mm')[0] if args.bleed else 0
     preset = PRESETS.get(args.pdf_preset, args.pdf_preset)
@@ -494,7 +493,8 @@ def finish(args, cfg, rep, src, before, out, work, base):
     facts = pdf_facts(pdf)
     ab = rep['artboardsFinal'][0]
     page = facts['trim'] or facts['media']
-    page_ok = bool(page) and abs(page['w'] - ab['w']) < 0.6 and abs(page['h'] - ab['h']) < 0.6
+    tol = 0.6 * facts.get('user_unit', 1.0)
+    page_ok = bool(page) and abs(page['w'] - ab['w']) < tol and abs(page['h'] - ab['h']) < tol
     if not page_ok:
         problems.append('PDF page is %s but the artboard is %s' % (
             ('%.1f x %.1f pt' % (page['w'], page['h'])) if page else 'unreadable', '%.1f x %.1f pt' % (ab['w'], ab['h'])))
@@ -553,6 +553,9 @@ def finish(args, cfg, rep, src, before, out, work, base):
                 notes.append('Fix: rebuild with --upscale-images (enlarges %.1fx).' % f_)
             else:
                 notes.append('Fix: enlarge the original picture %.1fx (vecprint.py upscale PICTURE --factor %.1f), put it back in the file, rebuild.' % (f_, f_))
+    if ch.get('largeCanvas'):
+        notes.append('Built on Illustrator\'s Large Canvas at FULL SIZE (the PDF uses UserUnit 10). Opens at true size in Illustrator 2020+ and Acrobat; '
+                     'some older printer software ignores UserUnit and shows it at 1/10, so tell the printer the finished size.')
     if ch.get('effectsRasterised'):
         print('Effects       : %d live effect(s) (shadows/blurs) turned into 300 ppi images' % ch['effectsRasterised'])
     if cfg['bleed']:
@@ -720,7 +723,7 @@ def main():
     b.add_argument('--engine', choices=['auto', 'illustrator', 'open'], default='auto', help='illustrator, or open (Inkscape + Ghostscript); default picks what is installed')
     b.add_argument('--upscale-images', action='store_true', help='SVG only: enlarge embedded pictures until they reach the target ppi at the finished size')
     b.add_argument('--viewing', choices=list(vp_images.VIEWING), help='how close people stand: sets the sharpness wanted (default: guessed from the size)')
-    b.add_argument('--model-scale', type=float, help='this file is a 1:N model that the printer enlarges N times (hoardings over 5 m)')
+    b.add_argument('--model-scale', type=float, help='this file is a 1:N model that the printer enlarges N times (only if the printer asks for a scaled file)')
     b.add_argument('--target-ppi', type=float, help='sharpness wanted in pixels per inch (overrides --viewing)')
     b.add_argument('--upscaler', choices=['auto', 'esrgan', 'smooth'], default='auto', help='picture enlarger (default: Real-ESRGAN if installed, else smooth)')
     im_ = sub.add_parser('images', help='how sharp will each picture inside an SVG be at the finished size?')

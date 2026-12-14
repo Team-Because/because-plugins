@@ -37,14 +37,24 @@ try{
  step="size";
  var AB=doc.artboards,nAB=AB.length,origR=[];for(var i=0;i<nAB;i++){var q=AB[i].artboardRect;origR.push([q[0],q[1],q[2],q[3]]);}
  var art=rep.before.art,ref=origR[0];
+ var SF0=sfOf(doc);   // the source may itself be a Large Canvas file
  if(nAB>1&&(CFG.cropToArt||CFG.width||CFG.height))throw new Error("this file has "+nAB+" artboards; --width/--height/--size/--crop-to-art only work with one. Use --scale, or split the file first");
- if(CFG.cropToArt){var pad=CFG.pad||0;ref=[art[0]-pad,art[1]+pad,art[2]+pad,art[3]-pad];}
+ if(CFG.cropToArt){var pad=(CFG.pad||0)/SF0;ref=[art[0]-pad,art[1]+pad,art[2]+pad,art[3]-pad];}
  var refW=ref[2]-ref[0],refH=ref[1]-ref[3],S=1;
+ var wantW=CFG.width||0,wantH=CFG.height||0;   // real points
  if(CFG.scale)S=CFG.scale;
- else if(CFG.width&&CFG.height)S=Math.min(CFG.width/refW,CFG.height/refH);
- else if(CFG.width)S=CFG.width/refW;
- else if(CFG.height)S=CFG.height/refH;
- rep.changes.scale=r(S);rep.changes.cropToArt=!!CFG.cropToArt;
+ else if(wantW&&wantH)S=Math.min(wantW/(refW*SF0),wantH/(refH*SF0));
+ else if(wantW)S=wantW/(refW*SF0);
+ else if(wantH)S=wantH/(refH*SF0);
+ var realScale=S,finalW=Math.max(refW*SF0*S,wantW),finalH=Math.max(refH*SF0*S,wantH);
+ // Above 200 in a page needs Illustrator's Large Canvas (values stored at 1/10). Build at 1/10 here, move to a large document afterwards.
+ var big=Math.max(finalW,finalH)>14400.5;
+ if(Math.max(finalW,finalH)>163000)throw new Error("PAGE TOO BIG: "+r(finalW/72)+" x "+r(finalH/72)+" in is over Illustrator's Large Canvas limit (2270 in / 57 m). Split it into panels.");
+ if(big&&nAB>1)throw new Error("pages over 200 in are only supported for files with one artboard. Split the file first");
+ var SFT=big?10:1;
+ S=S*SF0/SFT;
+ var tgtW=wantW/SFT,tgtH=wantH/SFT;   // requested page in the units used while sizing
+ rep.changes.scale=r(realScale);rep.changes.cropToArt=!!CFG.cropToArt;rep.changes.largeCanvas=big;
  // Illustrator's canvas is a bounded square (227 in) and the page can only grow where there is canvas left. A page that starts in a corner
  // runs off it ('CoOA' error) long before the real limit, so find a centre point where the FINAL page fits, move everything there, scale about it.
  var centred=false,tcx=0,tcy=0;
@@ -52,7 +62,7 @@ try{
   var U=origR[0].slice(0);for(var i=1;i<nAB;i++){var q=origR[i];U=[Math.min(U[0],q[0]),Math.max(U[1],q[1]),Math.max(U[2],q[2]),Math.min(U[3],q[3])];}
   var base=(nAB==1)?ref:U;
   var cx=(base[0]+base[2])/2,cy=(base[1]+base[3])/2;
-  var fw0=Math.max((base[2]-base[0])*S,CFG.width||0),fh0=Math.max((base[1]-base[3])*S,CFG.height||0);
+  var fw0=Math.max((base[2]-base[0])*S,tgtW),fh0=Math.max((base[1]-base[3])*S,tgtH);
   var cxs=[cx,0,-2000,2000,-4000,4000],cys=[cy,0,fh0/2,2000,4000,6000,8000,10000],found=false;
   var keepR=AB[0].artboardRect.slice(0);
   for(var a1=0;a1<cxs.length&&!found;a1++)for(var b1=0;b1<cys.length&&!found;b1++){
@@ -87,7 +97,7 @@ try{
  for(var i=0;i<nAB;i++){var R=origR[i];AB[i].artboardRect=[px+S*(R[0]-px),py+S*(R[1]-py),px+S*(R[2]-px),py+S*(R[3]-py)];}
  if(nAB==1){
   var rw=refW*S,rh=refH*S,nr;
-  if(CFG.width&&CFG.height)nr=[tx-(CFG.width-rw)/2,ty+(CFG.height-rh)/2,tx+(CFG.width+rw)/2,ty-(CFG.height+rh)/2];
+  if(tgtW&&tgtH)nr=[tx-(tgtW-rw)/2,ty+(tgtH-rh)/2,tx+(tgtW+rw)/2,ty-(tgtH+rh)/2];
   else if(CFG.cropToArt)nr=[tx,ty,tx+rw,ty-rh];
   if(nr)AB[0].artboardRect=nr;
  }
@@ -117,6 +127,18 @@ try{
  rep.changes.rgbObjectsLeft=rgbLeft;
  if(CFG.cmyk&&rgbLeft)warn(rgbLeft+" object(s) are still RGB after conversion");
 
+ // ---- 5b. move to the canvas the final size needs ---------------------------------------------
+ if(SFT!=SF0){
+  step="large canvas";
+  for(var i=0;i<hiddenItems.length;i++){try{hiddenItems[i].note="vp_hidden";}catch(e){}}
+  var R9=doc.artboards[0].artboardRect,isCmyk=doc.documentColorSpace==DocumentColorSpace.CMYK;
+  var nd=transferToCanvas(doc,(R9[2]-R9[0])*SFT,(R9[1]-R9[3])*SFT,isCmyk,big);
+  var k9=sfOf(nd);if(k9!=SFT)throw new Error("expected canvas scale "+SFT+" but got "+k9);
+  var old=doc;doc=nd;old.close(SaveOptions.DONOTSAVECHANGES);app.activeDocument=doc;
+  AB=doc.artboards;
+  hiddenItems=[];walkAll(doc,function(x){try{if(x.note=="vp_hidden"){x.note="";hiddenItems.push(x);}}catch(e){}});
+ }
+
  // ---- 6. tidy ---------------------------------------------------------------------------------
  step="tidy";
  try{doc.rasterEffectSettings.resolution=300;}catch(e){}
@@ -136,7 +158,7 @@ try{
  step="names";
  var UNIT={"in":72,"ft":864,"mm":72/25.4,"cm":72/2.54,"m":7200/2.54,"pt":1};
  function num(v){return String(Math.round(v*100)/100);}
- var fw=AB[0].artboardRect[2]-AB[0].artboardRect[0],fh=AB[0].artboardRect[1]-AB[0].artboardRect[3];
+ var fw=(AB[0].artboardRect[2]-AB[0].artboardRect[0])*sfOf(doc),fh=(AB[0].artboardRect[1]-AB[0].artboardRect[3])*sfOf(doc);
  var sizeTag=nAB==1?"_"+num(fw/UNIT[CFG.unit])+"x"+num(fh/UNIT[CFG.unit])+CFG.unit:"";
  CFG.aiPath=CFG.outDir+"/"+CFG.base+"_Editable.ai";
  CFG.pdfPath=CFG.outDir+"/"+CFG.base+sizeTag+"_PRINT.pdf";
@@ -185,11 +207,11 @@ try{
  po.pDFPreset=CFG.pdfPreset;
  po.viewAfterSaving=false;po.preserveEditability=false;po.generateThumbnails=true;
  if(!CFG.downsample){try{po.colorDownsampling=0;po.grayscaleDownsampling=0;po.monochromeDownsampling=0;}catch(e){warn("could not turn off image downsampling");}}
- if(CFG.bleed>0){po.bleedOffsetRect=[CFG.bleed,CFG.bleed,CFG.bleed,CFG.bleed];try{po.bleedLink=true;}catch(e){}}
+ if(CFG.bleed>0){var bl=sfOf(doc)>1?Math.ceil(CFG.bleed/sfOf(doc)):CFG.bleed;   /* Large Canvas bleed is kept to whole units: round up, never short */po.bleedOffsetRect=[bl,bl,bl,bl];try{po.bleedLink=true;}catch(e){}}
  if(nAB>1){po.saveMultipleArtboards=true;po.artboardRange="";}
  doc.saveAs(new File(CFG.pdfPath),po);
  rep.outputs.pdf=CFG.pdfPath;
- rep.artboardsFinal=[];for(var i=0;i<doc.artboards.length;i++){var Q=doc.artboards[i].artboardRect;rep.artboardsFinal.push({name:doc.artboards[i].name,w:r(Q[2]-Q[0]),h:r(Q[1]-Q[3])});}
+ rep.artboardsFinal=[];for(var i=0;i<doc.artboards.length;i++){var Q=doc.artboards[i].artboardRect;rep.artboardsFinal.push({name:doc.artboards[i].name,w:r((Q[2]-Q[0])*sfOf(doc)),h:r((Q[1]-Q[3])*sfOf(doc))});}
  writeText(CFG.work+"/build.json",toJSON(rep));
 }catch(e){
  rep.error="at "+step+": "+e.message+" (line "+e.line+")";
