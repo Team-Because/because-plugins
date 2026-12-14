@@ -5,11 +5,11 @@
 //   tools/ templates/ library/ prompts/ recipes/ studio/ (copied from the plugin) + node_modules/ + .venv/ + clients/
 // Prints OK / WARN / FAIL lines; the setup skill explains them to the person in plain words.
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync, rmSync, statSync, createWriteStream } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync, rmSync, statSync, createWriteStream, openSync, closeSync } from 'node:fs';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { join, dirname, resolve } from 'node:path';
-import { homedir, platform } from 'node:os';
+import { homedir, platform, tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 if (process.env.CLAUDE_CODE_REMOTE === 'true' || process.env.EVAL_CLOUD_SESSION === 'true') {
@@ -53,6 +53,16 @@ const q = (x) => (/[\s"&|<>^]/.test(x) ? `"${String(x).replace(/"/g, '\\"')}"` :
 const run = (cmd, a, o = {}) => (WIN && SHIMS.has(cmd)
   ? spawnSync(q(cmd), a.map(q), { encoding: 'utf8', shell: true, ...o })
   : spawnSync(cmd, a, { encoding: 'utf8', ...o }));
+// Grok can wait for ever when nobody is signed in, or leave a helper running that holds the output open (seen on Windows),
+// so its answers go to a file, with no keyboard input and a time limit
+function ask(cmd, a) {
+  const file = join(tmpdir(), `because-setup-${process.pid}.txt`), fd = openSync(file, 'w');
+  const r = spawnSync(cmd, a, { stdio: ['ignore', fd, fd], timeout: 30_000, killSignal: 'SIGKILL' });
+  closeSync(fd);
+  const text = readFileSync(file, 'utf8');
+  try { rmSync(file, { force: true }); } catch { /* a helper may still hold it */ }
+  return { status: r.status, text };
+}
 const has = (cmd) => run(WIN ? 'where' : 'which', [cmd]).status === 0;
 
 function refreshPath() {
@@ -215,11 +225,11 @@ if (GROK) {
     refreshPath();
   }
   if (has('grok')) {
-    ok(`Grok ${(run('grok', ['--version']).stdout || '').trim().replace(/^grok /, '')}`);
-    const who = run('grok', ['whoami']), said = `${who.stdout}${who.stderr}`;
+    ok(`Grok ${ask('grok', ['--version']).text.trim().replace(/^grok /, '')}`);
+    const who = ask('grok', ['whoami']), said = who.text;
     if (who.status === 0 && /logged in/i.test(said) && !/not logged in/i.test(said)) {
       ok('Grok signed in');
-      if (/plan:\s*free\b/i.test(run('grok', ['usage']).stdout || '')) warn('this Grok sign-in is on the Free plan, which cannot make pictures: sign in with the account that has the subscription (grok logout, then grok login)');
+      if (/plan:\s*free\b/i.test(ask('grok', ['usage']).text)) warn('this Grok sign-in is on the Free plan, which cannot make pictures: sign in with the account that has the subscription (grok logout, then grok login)');
     } else warn('Grok is installed but not signed in yet: the setup skill signs you in with your Grok account (grok login)');
   } else bad('Grok did not install', 'Run setup again; if it repeats, share the lines above with the plugin owner.');
 }

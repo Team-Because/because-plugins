@@ -75,6 +75,8 @@ function runCli(engine, dir, prompt, refs) {
     const timer = setTimeout(() => p.kill(), 6 * 60 * 1000);
     p.on('error', (e) => { clearTimeout(timer); done({ code: -1, log: String(e) }); });
     p.on('close', (code) => { clearTimeout(timer); done({ code, log }); });
+    // A helper left running can hold the output open, so "close" never comes: move on shortly after the program ends
+    p.on('exit', (code) => setTimeout(() => { p.stdout.destroy(); p.stderr.destroy(); clearTimeout(timer); done({ code, log }); }, 3000).unref());
   });
 }
 
