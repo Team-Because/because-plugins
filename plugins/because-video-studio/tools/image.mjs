@@ -1,9 +1,10 @@
-// Images for posts, carousels, stories and banners, made with the person's ChatGPT subscription through the Codex CLI
-// (no API key: Codex signs in with ChatGPT once, see the setup skill). Two steps:
+// Images for posts, carousels, stories and banners, made with the person's own subscription: ChatGPT through the Codex CLI,
+// Grok through the Grok CLI, or both (no API key: each signs in once, see the setup skill). Two steps:
 //
 //   node tools/image.mjs make   --out <dir> --size 1x1|4x5|9x16|16x9 [--n 3] (--prompt "..." | --prompt-file p.txt)
-//                               [--ref a.png,b.png] [--name option]
-//     Asks Codex for n pictures in parallel (about a minute each) and saves <dir>/<name>-1.png ... The picture carries no
+//                               [--ref a.png,b.png] [--name option] [--engine auto|codex|grok]
+//     Asks for n pictures in parallel (about a minute each) and saves <dir>/<name>-1.png ... With both set up (auto), the
+//     options alternate between Codex and Grok, and one that fails is tried once on the other. The picture carries no
 //     words and no logo: image models bend letters and logos, so those go on in the next step, exact, from the brand kit.
 //
 //   node tools/image.mjs finish <picture.png> --size 4x5 --out final.png [--logo logo.png] [--corner tl|tr|bl|br]
@@ -11,44 +12,63 @@
 //                               [--plate #000000aa] [--align top|bottom]
 //     Crops the picture to the exact size and puts the real logo and the words on top in the brand's font and colour.
 //
-// CODEX overrides the codex command (tests use a stand-in).
+// CODEX and GROK override the commands (tests use stand-ins).
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, mkdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, mkdirSync, statSync, copyFileSync, rmSync } from 'node:fs';
 import { resolve, join, dirname, extname } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { homedir } from 'node:os';
 
 export const SIZES = { '1x1': [1080, 1080], '4x5': [1080, 1350], '9x16': [1080, 1920], '16x9': [1920, 1080] };
 const ASPECT = { '1x1': 'square, 1:1', '4x5': 'portrait, 4:5', '9x16': 'tall portrait, 9:16', '16x9': 'wide landscape, 16:9' };
 
+const BRIEF = (prompt, size) => [prompt.trim(), `Format: ${ASPECT[size]}.`,
+  'Leave out all text, letters, numbers, watermarks and logos: they are added later. Keep the space where a headline would sit calm.'];
+
 export function codexPrompt(prompt, size, file) {
-  return [
-    'Generate one image with your image generation tool.',
-    prompt.trim(),
-    `Format: ${ASPECT[size]}.`,
-    'Leave out all text, letters, numbers, watermarks and logos: they are added later. Keep the space where a headline would sit calm.',
-    `Save the image in the current folder as ${file} and reply with only the file name.`,
-  ].join('\n');
+  return ['Generate one image with your image generation tool.', ...BRIEF(prompt, size),
+    `Save the image in the current folder as ${file} and reply with only the file name.`].join('\n');
 }
 
-// Codex is always started without a shell, so nothing in a prompt or a folder name can run as a command. On Windows npm
+// Grok's image tool picks its own folder, so it is asked for the full path and the file is copied from there
+export function grokPrompt(prompt, size, file, refs = []) {
+  return ['Generate one image with your image generation tool (GenerateImage).', ...BRIEF(prompt, size),
+    `Use the nearest aspect ratio the tool offers and the file name ${file}.`,
+    ...(refs.length ? [`Pass these files as reference_image_paths: ${refs.join(', ')}`] : []),
+    'Reply with only the full path of the saved file. If no image was made, say why in one line.'].join('\n');
+}
+
+// Both CLIs are always started without a shell, so nothing in a prompt or a folder name can run as a command. On Windows npm
 // installs a .cmd shim, which only starts through cmd.exe: run the script behind it with node instead.
-export function codexCommand() {
-  if (process.env.CODEX) return [process.env.CODEX, []];
-  if (process.platform !== 'win32') return ['codex', []];
-  for (const path of (spawnSync('where', ['codex'], { encoding: 'utf8' }).stdout || '').split(/\r?\n/).filter(Boolean)) {
-    if (/\.exe$/i.test(path)) return [path, []];
-    const js = join(dirname(path), 'node_modules', '@openai', 'codex', 'bin', 'codex.js');
-    if (existsSync(js)) return [process.execPath, [js]];
+const NPM_SCRIPT = { codex: ['@openai', 'codex', 'bin', 'codex.js'] };
+export function engineCommand(engine) {
+  const set = process.env[engine.toUpperCase()];
+  if (set) return [set, []];
+  if (process.platform !== 'win32') {
+    const own = join(homedir(), '.grok', 'bin', 'grok');   // Grok's installer folder, not always on the PATH yet
+    return [engine === 'grok' && existsSync(own) ? own : engine, []];
   }
-  return ['codex.exe', []];
+  for (const path of (spawnSync('where', [engine], { encoding: 'utf8' }).stdout || '').split(/\r?\n/).filter(Boolean)) {
+    if (/\.exe$/i.test(path)) return [path, []];
+    const js = NPM_SCRIPT[engine] && join(dirname(path), 'node_modules', ...NPM_SCRIPT[engine]);
+    if (js && existsSync(js)) return [process.execPath, [js]];
+  }
+  const own = join(homedir(), '.grok', 'bin', 'grok.exe');
+  return [engine === 'grok' && existsSync(own) ? own : `${engine}.exe`, []];
 }
 
-function runCodex(dir, prompt, refs) {
-  const [cmd, pre] = codexCommand();
-  // The prompt goes in on stdin ("-"), never on the command line
-  const a = [...pre, 'exec', '--skip-git-repo-check', '-s', 'workspace-write', '-C', dir, ...refs.flatMap((r) => ['-i', r]), '-'];
+// Grok is an agent, so it gets the image tool and reading, nothing else: no shell, no connectors, no web, no memory
+export const GROK_ARGS = ['-p', '--output-format', 'plain', '--no-memory', '--no-subagents', '--disable-web-search',
+  '--sandbox', 'workspace', '--tools', 'GenerateImage,Read', '--always-approve', '--deny', 'Bash(*)', '--deny', 'MCPTool(*)'];
+
+// The prompt always goes in on stdin, never on the command line
+function runCli(engine, dir, prompt, refs) {
+  const [cmd, pre] = engineCommand(engine);
+  const a = engine === 'grok' ? [...pre, ...GROK_ARGS]
+    : [...pre, 'exec', '--skip-git-repo-check', '-s', 'workspace-write', '-C', dir, ...refs.flatMap((r) => ['-i', r]), '-'];
   return new Promise((done) => {
-    const p = spawn(cmd, a, { stdio: ['pipe', 'pipe', 'pipe'], shell: false });
+    const p = spawn(cmd, a, { cwd: dir, stdio: ['pipe', 'pipe', 'pipe'], shell: false });
+    p.stdin.on('error', () => {});
     p.stdin.end(prompt);
     let log = '';
     p.stdout.on('data', (d) => (log += d)); p.stderr.on('data', (d) => (log += d));
@@ -58,11 +78,45 @@ function runCodex(dir, prompt, refs) {
   });
 }
 
-function explain(log) {
-  if (/ENOENT|not recognized|command not found/i.test(log)) return 'Codex is not installed on this computer: run the setup skill and pick "Images with ChatGPT".';
-  if (/log ?in|auth|unauthori[sz]ed|401/i.test(log)) return 'Codex is not signed in: run `codex login` and finish the ChatGPT sign-in in the browser.';
-  if (/usage limit|rate limit|quota|429/i.test(log)) return 'The ChatGPT plan has hit its image limit for now: try again later.';
-  return 'Codex did not save a picture. The last lines it printed:\n' + log.trim().split('\n').slice(-6).join('\n');
+const fresh = (f, since) => existsSync(f) && statSync(f).size > 1000 && statSync(f).mtimeMs >= since - 2000;
+
+// The picture Grok named in its reply: a new image file (never one of the references), brought over as the PNG asked for
+function collect(log, path, refs, since) {
+  const found = (log.match(/(?:[A-Za-z]:[\\/]|\/)[^\n\r`"'<>|*?]*?\.(?:png|jpe?g|webp)/gi) || [])
+    .map((f) => resolve(f)).filter((f) => !refs.includes(f) && fresh(f, since)).pop();
+  if (!found || found === path) return;
+  if (/\.png$/i.test(found) || spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', found, path]).status !== 0) copyFileSync(found, path);
+}
+
+const NAME = { codex: 'Codex', grok: 'Grok' };
+function explain(engine, log) {
+  const n = NAME[engine], pick = engine === 'codex' ? 'Images with ChatGPT' : 'Images with Grok';
+  if (/ENOENT|not recognized|command not found/i.test(log)) return `${n} is not installed on this computer: run the setup skill and pick "${pick}".`;
+  if (/usage limit|rate limit|quota|\b429\b/i.test(log)) return `The ${n} plan has hit its image limit for now: try again later.`;
+  if (engine === 'grok' && /not available for this account|access required|paid plan|failed to generate image|image generation failed/i.test(log))
+    return 'Grok did not make the picture. Pictures need a paid Grok plan: run `grok usage` to see which plan this sign-in is on.';
+  if (/log ?in\b|logged in|\bauth\b|unauthori[sz]ed|\b401\b/i.test(log)) return `${n} is not signed in: run \`${engine} login\` and finish the sign-in in the browser.`;
+  return `${n} did not save a picture. The last lines it printed:\n` + log.trim().split('\n').slice(-6).join('\n');
+}
+
+// auto: whatever setup switched on, Codex first; Codex alone when nothing is recorded
+export function engines(choice, config) {
+  if (choice === 'codex' || choice === 'grok') return [choice];
+  if (choice !== 'auto') throw new Error('--engine must be auto, codex or grok');
+  const on = ['codex', 'grok'].filter((e) => config[e] === true);
+  return on.length ? on : ['codex'];
+}
+function studioConfig() {
+  try { return JSON.parse(readFileSync(join(homedir(), '.because-video-studio', 'config.json'), 'utf8')); } catch { return {}; }
+}
+
+async function picture(engine, out, file, prompt, size, refs) {
+  const path = join(out, file), since = Date.now();
+  rmSync(path, { force: true });   // an older picture with this name must not count as this one
+  const r = await runCli(engine, out, engine === 'grok' ? grokPrompt(prompt, size, file, refs) : codexPrompt(prompt, size, file), refs);
+  if (engine === 'grok') collect(r.log, path, refs, since);
+  const made = fresh(path, since);
+  return { file: path, engine, made, secs: Math.round((Date.now() - since) / 1000), why: made ? '' : explain(engine, r.log) };
 }
 
 async function make(args, opt) {
@@ -74,17 +128,16 @@ async function make(args, opt) {
   const n = Math.min(4, Math.max(1, +opt('n', 3))), name = opt('name', 'option');
   const refs = (opt('ref') ?? '').split(',').filter(Boolean).map((r) => resolve(r));
   for (const r of refs) if (!existsSync(r)) throw new Error(`reference not found: ${r}`);
-  console.log(`asking Codex for ${n} picture(s), ${size}, about a minute each, in parallel...`);
-  const results = await Promise.all(Array.from({ length: n }, (_, i) => {
-    const file = `${name}-${i + 1}.png`;
-    const started = Date.now();
-    return runCodex(out, codexPrompt(prompt, size, file), refs).then((r) => {
-      const path = join(out, file);
-      const made = existsSync(path) && statSync(path).size > 1000;
-      return { file: path, made, secs: Math.round((Date.now() - started) / 1000), why: made ? '' : explain(r.log) };
-    });
+  const use = engines(opt('engine', 'auto'), studioConfig());
+  console.log(`asking ${use.map((e) => NAME[e]).join(' and ')} for ${n} picture(s), ${size}, about a minute each, in parallel...`);
+  const results = await Promise.all(Array.from({ length: n }, async (_, i) => {
+    const file = `${name}-${i + 1}.png`, first = use[i % use.length], other = use.find((e) => e !== first);
+    const r = await picture(first, out, file, prompt, size, refs);
+    if (r.made || !other) return r;
+    console.log(`     ${file}: ${r.why.split('\n')[0]} Trying ${NAME[other]}.`);
+    return picture(other, out, file, prompt, size, refs);
   }));
-  for (const r of results) console.log(r.made ? `OK   ${r.file} (${r.secs} s)` : `FAIL ${r.file}: ${r.why}`);
+  for (const r of results) console.log(r.made ? `OK   ${r.file} (${NAME[r.engine]}, ${r.secs} s)` : `FAIL ${r.file}: ${r.why}`);
   if (!results.some((r) => r.made)) process.exit(1);
 }
 

@@ -1,18 +1,20 @@
 ---
 name: image
-description: Make on-brand images for a Team Because client with the person's own ChatGPT subscription (through Codex, no extra cost) - social posts, carousel slides, stories, banners, festive creatives, ad creatives, thumbnails and backgrounds, in the right size, with the client's real logo and exact words on top. Use whenever someone asks for an image, picture, post, creative, poster, carousel, story, banner, thumbnail, cover, festive wish image, ad creative or "something for Instagram/LinkedIn/Facebook" for a client, says "make a post for <client>", "create an image", "design a creative", "make the carousel", or wants changes to an image made earlier, even if they never say "image".
+description: Make on-brand images for a Team Because client with the person's own ChatGPT subscription (through Codex) or Grok subscription (through the Grok CLI), no extra cost, - social posts, carousel slides, stories, banners, festive creatives, ad creatives, thumbnails and backgrounds, in the right size, with the client's real logo and exact words on top. Use whenever someone asks for an image, picture, post, creative, poster, carousel, story, banner, thumbnail, cover, festive wish image, ad creative or "something for Instagram/LinkedIn/Facebook" for a client, says "make a post for <client>", "create an image", "design a creative", "make the carousel", or wants changes to an image made earlier, even if they never say "image".
 ---
 
 # Image · one ask, a few options, one pick
 
-The person gives a client and what the image is for. Claude writes the picture prompt from the brand, Codex draws 2-3
-options on their ChatGPT plan, and the real logo and exact words go on top in code. They pick one, give notes, and get the
+The person gives a client and what the image is for. Claude writes the picture prompt from the brand, Codex or Grok draws
+2-3 options on their own plan, and the real logo and exact words go on top in code. They pick one, give notes, and get the
 final file in every size they need.
 
 ## Find the studio
 Read `~/.because-video-studio/config.json` (Windows: `%USERPROFILE%\.because-video-studio\config.json`) for `workspace`.
-Run every command from the workspace. If `codex` is not `true` in the config, or `codex login status` does not say
-"Logged in", say in one line that images need a one-time ChatGPT sign-in and run the setup skill's images step first.
+Run every command from the workspace. Images need `codex` or `grok` to be `true` in the config and signed in
+(`codex login status`, `grok whoami`). If neither is, say in one line that images need a one-time ChatGPT or Grok sign-in
+and run the setup skill's images step first. With both set up, the options alternate between the two and a failed one is
+tried on the other; `--engine grok` or `--engine codex` uses only that one, when the person asks for it.
 
 ## 1 · Understand the ask (at most one round of questions)
 Work out from their words, and ask only what is missing, in one AskUserQuestion call:
@@ -33,7 +35,7 @@ From `clients/<client>/`: `CLAUDE.md` (rules, never-say list), `brand/brand.json
 
 ## 3 · Make 2-3 options
 Write one picture prompt: the scene, light, mood, colours from the brand, camera or style, and where the calm space for the
-words sits (lower third for a headline at the bottom). Describe a picture, never text: the tool already tells Codex to leave
+words sits (lower third for a headline at the bottom). Describe a picture, never text: the tool already says to leave
 out letters and logos, because image models bend them.
 ```
 node tools/image.mjs make --out clients/<client>/images/<DD-MM-YYYY>-<slug> --size 4x5 --n 3 --prompt "<prompt>"
@@ -59,7 +61,8 @@ the chosen picture (a new `make` at that size when the shape changes a lot, othe
 them where the files are.
 
 ## Limits to say plainly when they matter
-- Every picture uses their ChatGPT plan's image allowance. If Codex says the limit is reached, say so; it resets later.
-- Codex cannot copy a real person's face, a real product's exact details or small text reliably. For those, use real photos
+- Every picture uses the image allowance of their ChatGPT or Grok plan. If a limit is reached, say so; it resets later.
+  A free Grok plan cannot make pictures.
+- Neither can copy a real person's face, a real product's exact details or small text reliably. For those, use real photos
   from `brand/assets/` with `finish`, and say why.
 - Never put another brand's logo or a copyrighted character in a client image.

@@ -41,7 +41,7 @@ Fill the template, show it in a code block, and ask: **"Reply Generate to create
 Generate only on that word. Show the result and ask: **approve, or what should change?** Change one thing at a time so
 the face does not drift. Re-rolls may cost again: name the price before each one.
 
-Image route: whatever the person chose or the studio uses (the image skill's Codex route, or a KIE image model that
+Image route: whatever the person chose or the studio uses (the image skill's Codex or Grok route, or a KIE image model that
 accepts reference images). If it fails, say what went wrong and stop; do not switch tools on your own. If the person
 wants nothing saved to the computer, show the image inline from the result link and do not save it.
 

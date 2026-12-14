@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // One-time setup for because-video-studio, on Mac and Windows. Safe to re-run: it only installs what is missing.
-//   node setup.mjs [--check] [--workspace <dir>] [--skip-test] [--music | --no-music] [--codex | --no-codex] [--connectors higgsfield,elevenlabs | none]
+//   node setup.mjs [--check] [--workspace <dir>] [--skip-test] [--music | --no-music] [--codex | --no-codex] [--grok | --no-grok] [--connectors higgsfield,elevenlabs | none]
 // Builds a studio workspace (default Documents/Because Studio) with the tree the tools expect:
 //   tools/ templates/ library/ prompts/ recipes/ studio/ (copied from the plugin) + node_modules/ + .venv/ + clients/
 // Prints OK / WARN / FAIL lines; the setup skill explains them to the person in plain words.
@@ -33,9 +33,11 @@ const VOX = args.includes('--vox');
 //               built-in synth score (tools/score.py), so every video still has music
 //   connectors  which Claude connectors they use (higgsfield, elevenlabs); both optional, Claude checks them at video time
 //   codex       images with their ChatGPT subscription through the Codex CLI (the image skill); they sign in once
+//   grok        images with their Grok subscription through the Grok CLI, beside or instead of Codex; they sign in once
 const MUSIC = VOX || (args.includes('--music') || (config.music === true && !args.includes('--no-music')));
 const CONNECTORS = (opt('connectors') ?? (config.connectors ?? []).join(',')).split(',').map((x) => x.trim().toLowerCase()).filter((x) => x && x !== 'none');
 const CODEX = args.includes('--codex') || (config.codex === true && !args.includes('--no-codex'));
+const GROK = args.includes('--grok') || (config.grok === true && !args.includes('--no-grok'));
 const VOICE = args.includes('--voice') || VOX;   // vox uses the voice tools and their torch for the cut-out
 const VPY = WIN ? join(WS, '.venv', 'Scripts', 'python.exe') : join(WS, '.venv', 'bin', 'python');
 
@@ -55,8 +57,8 @@ const has = (cmd) => run(WIN ? 'where' : 'which', [cmd]).status === 0;
 
 function refreshPath() {
   const extra = WIN
-    ? ['C:\\Program Files\\nodejs', join(process.env.APPDATA ?? '', 'npm'), join(process.env.LOCALAPPDATA ?? '', 'Microsoft', 'WinGet', 'Links'), join(homedir(), '.local', 'bin')]
-    : ['/opt/homebrew/bin', '/usr/local/bin', join(homedir(), '.local', 'bin')];
+    ? ['C:\\Program Files\\nodejs', join(process.env.APPDATA ?? '', 'npm'), join(process.env.LOCALAPPDATA ?? '', 'Microsoft', 'WinGet', 'Links'), join(homedir(), '.local', 'bin'), join(homedir(), '.grok', 'bin')]
+    : ['/opt/homebrew/bin', '/usr/local/bin', join(homedir(), '.local', 'bin'), join(homedir(), '.grok', 'bin')];
   for (const p of extra) if (existsSync(p) && !process.env.PATH.split(WIN ? ';' : ':').includes(p)) process.env.PATH += (WIN ? ';' : ':') + p;
 }
 function pkgInstall(mac, win, label) {
@@ -199,9 +201,27 @@ if (CODEX) {
   if (has('codex')) {
     const v = run('codex', ['--version']), st = run('codex', ['login', 'status']);
     ok(`Codex ${(v.stdout || '').trim().replace(/^codex-cli /, '')}`);
-    /logged in/i.test(`${st.stdout}${st.stderr}`) ? ok('Codex signed in with ChatGPT')
+    st.status === 0 && !/not logged in/i.test(`${st.stdout}${st.stderr}`) ? ok('Codex signed in with ChatGPT')
       : warn('Codex is installed but not signed in yet: the setup skill signs you in with your ChatGPT account (codex login)');
   } else bad('Codex did not install', 'Run setup again; if it repeats, share the lines above with the plugin owner.');
+}
+
+if (GROK) {
+  say('images  Images with Grok (Grok CLI)');
+  if (!CHECK && !has('grok')) {
+    console.log('  installing Grok from xAI (about a minute)...');
+    if (WIN) run('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', 'irm https://x.ai/cli/install.ps1 | iex'], { stdio: 'inherit' });
+    else run('sh', ['-c', 'curl -fsSL https://x.ai/cli/install.sh | bash'], { stdio: 'inherit' });
+    refreshPath();
+  }
+  if (has('grok')) {
+    ok(`Grok ${(run('grok', ['--version']).stdout || '').trim().replace(/^grok /, '')}`);
+    const who = run('grok', ['whoami']), said = `${who.stdout}${who.stderr}`;
+    if (who.status === 0 && /logged in/i.test(said) && !/not logged in/i.test(said)) {
+      ok('Grok signed in');
+      if (/plan:\s*free\b/i.test(run('grok', ['usage']).stdout || '')) warn('this Grok sign-in is on the Free plan, which cannot make pictures: sign in with the account that has the subscription (grok logout, then grok login)');
+    } else warn('Grok is installed but not signed in yet: the setup skill signs you in with your Grok account (grok login)');
+  } else bad('Grok did not install', 'Run setup again; if it repeats, share the lines above with the plugin owner.');
 }
 
 say('5/6  Connectors');
@@ -218,7 +238,7 @@ if (!CHECK && !args.includes('--skip-test') && !fails.length) {
 
 if (!CHECK) {
   mkdirSync(CONFIG_DIR, { recursive: true });
-  writeFileSync(CONFIG, JSON.stringify({ ...config, workspace: WS, music: MUSIC, codex: CODEX, connectors: CONNECTORS, setup_version: VERSION, plugin_root: PLUGIN, os: platform(), done: !fails.length }, null, 2));
+  writeFileSync(CONFIG, JSON.stringify({ ...config, workspace: WS, music: MUSIC, codex: CODEX, grok: GROK, connectors: CONNECTORS, setup_version: VERSION, plugin_root: PLUGIN, os: platform(), done: !fails.length }, null, 2));
 }
 console.log(`\n${fails.length ? `NOT READY: ${fails.length} problem(s)` : 'READY'}${warns.length ? `, ${warns.length} note(s)` : ''}. Workspace: ${WS}`);
 process.exit(fails.length ? 1 : 0);
