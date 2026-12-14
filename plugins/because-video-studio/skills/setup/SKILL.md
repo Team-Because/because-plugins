@@ -1,6 +1,6 @@
 ---
 name: setup
-description: One-time setup of the Because Video Studio on this computer (Mac or Windows) - installs the free tools, builds the studio folder, asks which optional extras they want (real-instrument music on this computer, images with their ChatGPT subscription through Codex, ElevenLabs voiceovers, Higgsfield generated shots) and connects them, then renders a 3 second test clip. Use when someone types setup, says "set up the video studio", "set up the video studio on my computer", "get my computer ready for videos", "install the video studio", "set up because video studio", "it says setup has not run", "the video tools are not working", "repair my studio", "add ElevenLabs to my video studio", "add Higgsfield", "add the music engine", "add image generation", "set up Codex", "connect my ChatGPT for images", or when the session note says setup is missing or out of date. Also use before the first video on a new computer.
+description: One-time setup of the Because Video Studio on this computer (Mac or Windows) - installs the free tools, builds the studio folder, asks which optional extras they want (real-instrument music on this computer, images with their ChatGPT subscription through Codex or their Grok subscription through the Grok CLI, ElevenLabs voiceovers, Higgsfield generated shots) and connects them, then renders a 3 second test clip. Use when someone types setup, says "set up the video studio", "set up the video studio on my computer", "get my computer ready for videos", "install the video studio", "set up because video studio", "it says setup has not run", "the video tools are not working", "repair my studio", "add ElevenLabs to my video studio", "add Higgsfield", "add the music engine", "add image generation", "set up Codex", "connect my ChatGPT for images", "set up Grok", "add Grok", "use our Grok subscription for images", or when the session note says setup is missing or out of date. Also use before the first video on a new computer.
 ---
 
 # Setup
@@ -35,19 +35,21 @@ Then ask them to close and reopen Claude if `node` is still not found (the new P
    - **Images with your ChatGPT subscription** (Recommended if they have a paid ChatGPT plan):
      posts, carousels, stories and banners made through Codex, OpenAI's tool, on their own ChatGPT plan. No extra cost; they
      sign in once in the browser.
+   - **Images with your Grok subscription**: the same kind of pictures through the Grok CLI, xAI's tool, for people on a
+     paid Grok plan. Can be picked together with ChatGPT; then options come from both.
    - **ElevenLabs voiceovers**: for people who have an ElevenLabs login (the video content team). Without it, videos carry
      their words on screen.
    - **Higgsfield generated shots**: AI images and clips, for people with a Higgsfield login. Without it, Claude builds every
      shot in code.
-Skip a question whose answer is already in the config (`workspace`, `music`, `codex`, `connectors`) unless they ask to change it.
+Skip a question whose answer is already in the config (`workspace`, `music`, `codex`, `grok`, `connectors`) unless they ask to change it.
 Never ask for passwords or API keys; nobody needs one.
 
 ## 4. Run it
 Run in the background and keep them posted every minute or two in plain words ("installing the render engine..."):
 ```
-node "${CLAUDE_PLUGIN_ROOT}/scripts/setup.mjs" --workspace "<their folder>" --music|--no-music --codex|--no-codex --connectors elevenlabs,higgsfield|none
+node "${CLAUDE_PLUGIN_ROOT}/scripts/setup.mjs" --workspace "<their folder>" --music|--no-music --codex|--no-codex --grok|--no-grok --connectors elevenlabs,higgsfield|none
 ```
-Pass `--music` or `--no-music`, `--codex` or `--no-codex`, and `--connectors` from their answers; the script remembers them for every later run.
+Pass `--music` or `--no-music`, `--codex` or `--no-codex`, `--grok` or `--no-grok`, and `--connectors` from their answers; the script remembers them for every later run.
 Lines starting `OK` are done, `WARN` are optional, `FAIL` need action. The script is safe to repeat.
 - Mac without Homebrew, or Windows without winget: say the one thing to install (Homebrew from https://brew.sh, or Windows
   "App Installer" from the Microsoft Store), offer to wait, then run again.
@@ -66,6 +68,12 @@ If the script printed `Codex is installed but not signed in`, sign them in now:
 Their ChatGPT plan must include Codex (paid plans do; check at chatgpt.com if unsure). If the sign-in says the plan has no Codex,
 say so in one line; everything else in the studio still works.
 
+## 5b. Grok sign-in for images (only if they picked Grok)
+If the script printed `Grok is installed but not signed in`, say "A browser window will open. Sign in with the account that
+has the Grok subscription.", run `grok login` (give it up to 5 minutes; `grok login --device-auth` if no browser opens) and
+check with `grok whoami`. If the script or `grok usage` says the plan is Free, say in one line that this account cannot make
+pictures, and offer `grok logout` then `grok login` with the subscribed account. Never log out without their yes.
+
 ## 6. Connectors they picked (skip any they did not pick)
 Look through your available tools for each one they chose.
 - **ElevenLabs** picked but no ElevenLabs tools: "To finish voiceovers: in Claude, open Settings, then Connectors, find
@@ -78,4 +86,4 @@ the new choice.
 ## 7. Finish
 Show the test clip path from the script and tell them they are ready, with three things they can say:
 "Set up a new client called <name>, website <url>", "Make a 15 second launch reel for <client>",
-"Make a festive wish for <client> for Diwali", and if they picked images, "Make a post for <client> about <topic>". Then stop.
+"Make a festive wish for <client> for Diwali", and if they picked images (either kind), "Make a post for <client> about <topic>". Then stop.

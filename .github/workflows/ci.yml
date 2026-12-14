@@ -78,9 +78,12 @@ jobs:
         if: runner.os == 'Windows'
         run: choco install ffmpeg -y --no-progress
       - name: Setup, as a person would run it
-        run: node "$PLUGIN/scripts/setup.mjs" --workspace "$RUNNER_TEMP/Because Studio" --music --codex --connectors none $VOX_FLAG
+        run: node "$PLUGIN/scripts/setup.mjs" --workspace "$RUNNER_TEMP/Because Studio" --music --codex --grok --connectors none $VOX_FLAG
       - name: Codex installed for images (sign-in is personal, so not checked here)
-        run: codex --version
+        run: |
+          codex --version
+          export PATH="$HOME/.grok/bin:$PATH"
+          grok --version
       - name: A client, a film shipped, an editor package
         run: |
           cd "$RUNNER_TEMP/Because Studio"

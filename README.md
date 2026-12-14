@@ -19,6 +19,7 @@ During setup Claude asks which **optional extras** you want. A video works with 
 | Extra | What it adds | Without it |
 |---|---|---|
 | Real-instrument music | Free piano, strings and harp music made on your computer (about 220 MB, once) | Music from a simpler built-in score |
+| Images with ChatGPT or Grok | Posts, carousels, stories and banners on your own ChatGPT (Codex) or Grok subscription; with both, options from each | Ask for images after adding one |
 | ElevenLabs voiceovers | Voiceovers through the ElevenLabs connector (Settings, Connectors, ElevenLabs, Connect) | Words carried on screen |
 | Higgsfield shots | AI-made images and clips through the Higgsfield connector | Claude builds every shot in code |
 
@@ -35,6 +36,7 @@ Full step-by-step guide: the "Because Video Studio: install and test" Google Doc
 | "Set up the video studio on my computer" | `setup` |
 | "Set up a new client called <name>, website <url>" | `client` |
 | "Make a 15 second launch reel for <client>" | `video`: brief, three concepts, a checked film in every format |
+| "Make a post for <client> about <topic>" | `image`: a few options from ChatGPT or Grok, real logo and words on top |
 | "Make a reel like this one" (with a reference) | `reel`: matched shot for shot to the reference |
 | "Make it editable for Premiere and After Effects" | `export`: layers, live text, audio tracks |
 | "Cut the pauses", "add captions", "make it vertical" | `edit`: one job on existing footage |
