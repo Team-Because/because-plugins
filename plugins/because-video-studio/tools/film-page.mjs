@@ -9,6 +9,7 @@ import { chromium } from 'playwright';
 import { readFileSync, realpathSync, existsSync, readdirSync } from 'node:fs';
 import { extname, resolve, sep, dirname, join } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
+import { CLOUD } from './paths.mjs';
 
 export const ORIGIN = 'http://film.local';
 export const CSP_HEADER = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; object-src 'none'; manifest-src 'none'; form-action 'none'; base-uri 'self'";
@@ -45,7 +46,8 @@ export async function launch() {
   // Metal is macOS only; Linux (CI, the hosted renderer later) uses Chromium's default backend.
   const args = process.platform === 'darwin' ? ['--use-angle=metal', '--enable-gpu'] : [];
   if (!sandboxed()) args.push('--allow-file-access-from-files');
-  return chromium.launch({ handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false, args });
+  const executablePath = CLOUD ? process.env.CHROME_PATH || '/usr/bin/google-chrome' : undefined;   // Playwright's own browser cannot be downloaded there
+  return chromium.launch({ executablePath, handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false, args });
 }
 
 // Seal a context: only the sandbox origin, only allowed files, header CSP, no SW/WS/popups.

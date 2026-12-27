@@ -1,0 +1,137 @@
+Make an avatar-led reel for @sample.page (Sample Page).
+
+How to use this brief: with the Because Video Studio plugin, use its avatar-reel skill. Without it, this text is the whole job: make a vertical 9:16 reel from the script below, beat by beat ("their clip 3-6s" means those seconds of the source file); the block at the end repeats the script as data. Ask the person about any line marked "missing" or "not confirmed", and before anything that costs money. Hand over the video file and the caption; do not post them.
+
+The news: Sample Preschool children fix old toys at a repair table
+Why we chose it: Parents like a small, practical idea they can picture at home.
+Our angle: A broken toy can be a good afternoon.
+How ours differs from their post: Their post lists the day; ours follows one toy from broken to fixed.
+Presenter (HeyGen avatar): A warm City school teacher in her thirties who speaks Hinglish
+HeyGen avatar group ID: EXAMPLE_GROUP
+HeyGen avatar look ID: not set
+ElevenLabs voice ID: EXAMPLE_VOICE
+Source post (our B-roll, credit it): https://www.instagram.com/p/EXAMPLE/ (@sample.preschool)
+B1's copy of their video (link works for 7 days): https://storage.example/7-day-link.mp4
+Watched: yes, B1 watched the video.
+Language: Hinglish speech (from the page's settings); captions in the same language as the script.
+Pronunciation: not confirmed. Names and numbers B1 spotted in the script: Sample Preschool; Repair Day; @sample.page. Check the script for others.
+Logo: not needed for this video. The editor adds it in the final edit.
+Permission: not confirmed. Get a yes from @sample.preschool before using their video.
+Music: automatic, do not ask the person. Choose a suitable instrumental you have the rights to use; if none fits, generate an original one with Codex Sound (sound generation in Codex or ChatGPT). No vocals, and keep it low under the voice, about 20 dB below. Mood hint from the story type (event): cheerful and lively; follow the story itself if it feels different. If you can do neither, deliver without music and say so.
+
+Presenter direction (production notes, not spoken lines):
+- Delivery: Speak to one viewer in the page’s usual voice, energetic and confident, never soft, flat or robotic. Use conversational pacing, short pauses between thoughts and light emphasis on key words. Match the expression to the story; let a smile come and go where it fits.
+- Gestures: Keep the starting pose and any mic or prop steady. Use the free hand for a small open-palm gesture or gentle sweep on a key point, then return to rest. Blink naturally. Keep the head mostly upright, with occasional small nods and only slight tilts of a few degrees that return to centre.
+- Background and camera: Camera locked: no zoom, pan, tilt, sway or parallax. Only the presenter moves. The background stays completely still, including signs, furniture, leaves, shadows and the mic, and nobody appears. Keep text, logos and exposure steady. For a photo avatar, inspect the image first and name what must stay still.
+- Avoid: No new people or objects, stiff or looping gestures, exaggerated expressions, distorted fingers, warped text, flicker, zooms or cuts within the avatar shot.
+
+Script, beat by beat:
+- 0:00-0:04  [presenter only: Presenter opens with a question] "Ghar mein toota hua khilauna hai? Use phenkiye mat!" (on screen: Broken toy? Wait!)
+- 0:04-0:11  [their clip 0-4s: A long table with old toys and tools] "Sample Preschool mein hua Repair Day, jahan bachche apne purane khilaune lekar aaye." (on screen: Repair Day at Sample Preschool)
+- 0:11-0:18  [their clip 10-18s: Children turn screws with a grown-up beside them] "Kisi ne pahiya lagaya, kisi ne gudiya ka haath joda..." (on screen: Wheels and arms)
+- 0:18-0:25  [their clip 18-24s: Children paint the mended toys] "Aur jo theek ho gaya, us par naya rang bhi laga!" (on screen: A new coat of paint)
+- 0:25-0:30  [presenter only: Presenter ends with the follow line] "Agli baar kuch toote, toh saath baithkar jodiye. Follow @sample.page!" (on screen: Follow @sample.page)
+
+Caption: One table, a few tools and a lot of old toys. 🔧
+
+At @sample.preschool the children mended and painted their own toys on Repair Day.
+
+📹 Video credit: @sample.preschool
+
+Follow @sample.page for more from City.
+
+#CityParents #SamplePreschool #RepairDay #SamplePage
+Collab: invite @sample.preschool to post it with us.
+
+The Video Studio and the editor decide the final storyboard and may change the script.
+
+```b1-avatar-brief v1
+{
+  "page": "sample.page",
+  "avatar": "A warm City school teacher in her thirties who speaks Hinglish",
+  "presenter": {
+    "heygen_look_id": null,
+    "heygen_group_id": "EXAMPLE_GROUP",
+    "elevenlabs_voice_id": "EXAMPLE_VOICE"
+  },
+  "presenter_direction": {
+    "delivery": "Speak to one viewer in the page’s usual voice, energetic and confident, never soft, flat or robotic. Use conversational pacing, short pauses between thoughts and light emphasis on key words. Match the expression to the story; let a smile come and go where it fits.",
+    "gestures": "Keep the starting pose and any mic or prop steady. Use the free hand for a small open-palm gesture or gentle sweep on a key point, then return to rest. Blink naturally. Keep the head mostly upright, with occasional small nods and only slight tilts of a few degrees that return to centre.",
+    "background": "Camera locked: no zoom, pan, tilt, sway or parallax. Only the presenter moves. The background stays completely still, including signs, furniture, leaves, shadows and the mic, and nobody appears. Keep text, logos and exposure steady. For a photo avatar, inspect the image first and name what must stay still.",
+    "avoid": "No new people or objects, stiff or looping gestures, exaggerated expressions, distorted fingers, warped text, flicker, zooms or cuts within the avatar shot."
+  },
+  "source": {
+    "url": "https://www.instagram.com/p/EXAMPLE/",
+    "owner": "sample.preschool",
+    "kind": "video",
+    "duration_sec": 29
+  },
+  "beats": [
+    {
+      "t": [
+        0,
+        4
+      ],
+      "avatar_says": "Ghar mein toota hua khilauna hai? Use phenkiye mat!",
+      "broll": {
+        "at": null,
+        "use": "avatar-only",
+        "note": "Presenter opens with a question"
+      },
+      "on_screen": "Broken toy? Wait!"
+    },
+    {
+      "t": [
+        4,
+        11
+      ],
+      "avatar_says": "Sample Preschool mein hua Repair Day, jahan bachche apne purane khilaune lekar aaye.",
+      "broll": {
+        "at": "0-4s",
+        "use": "source-clip",
+        "note": "A long table with old toys and tools"
+      },
+      "on_screen": "Repair Day at Sample Preschool"
+    },
+    {
+      "t": [
+        11,
+        18
+      ],
+      "avatar_says": "Kisi ne pahiya lagaya, kisi ne gudiya ka haath joda...",
+      "broll": {
+        "at": "10-18s",
+        "use": "source-clip",
+        "note": "Children turn screws with a grown-up beside them"
+      },
+      "on_screen": "Wheels and arms"
+    },
+    {
+      "t": [
+        18,
+        25
+      ],
+      "avatar_says": "Aur jo theek ho gaya, us par naya rang bhi laga!",
+      "broll": {
+        "at": "18-24s",
+        "use": "source-clip",
+        "note": "Children paint the mended toys"
+      },
+      "on_screen": "A new coat of paint"
+    },
+    {
+      "t": [
+        25,
+        30
+      ],
+      "avatar_says": "Agli baar kuch toote, toh saath baithkar jodiye. Follow @sample.page!",
+      "broll": {
+        "at": null,
+        "use": "avatar-only",
+        "note": "Presenter ends with the follow line"
+      },
+      "on_screen": "Follow @sample.page"
+    }
+  ]
+}
+```

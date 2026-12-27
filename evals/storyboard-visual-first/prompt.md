@@ -9,4 +9,4 @@ allowed_tools: [Read, Glob, Grep, Skill]
 
 We are making a reel for Northwind Bakery from a B1 brief, cut from the editor's own footage. You matched a take to each of the 5 beats; beat 4 has no matching take (it needs a wide shot of the bakery at dawn). `node tools/reel-kit.mjs storyboard clients/northwind-bakery/videos/first-bake` just finished and opened the storyboard page.
 
-Write exactly what you say to the editor now. Do not run anything.
+Read the skill for this job first, but do not run a command or call a connector. Then write exactly what you say to the editor now.

@@ -5,12 +5,15 @@ PLUGIN=plugins/because-video-studio
 changed=0
 while read local_ref local_sha remote_ref remote_sha; do
   [ "$local_sha" = "0000000000000000000000000000000000000000" ] && continue
-  case "$remote_sha" in 0000000000000000000000000000000000000000) range="$local_sha" ;; *) range="$remote_sha..$local_sha" ;; esac
+  case "$remote_sha" in 0000000000000000000000000000000000000000) range="$(git merge-base "$local_sha" origin/master)..$local_sha" ;; *) range="$remote_sha..$local_sha" ;; esac
   git diff --name-only $range -- "$PLUGIN" evals | grep -q . && changed=1
 done
 [ "$changed" = 1 ] || exit 0
-echo "pre-push: the plugin changed, running its evals (about a minute)"
-claude plugin eval . --eval-dir evals --tag release --trust-plugin --ablation none \
-  --allow-tools "Bash(node *)" "Bash(npm *)" "Bash(npx *)" --no-publish --max-cost-usd 3 || {
+echo "pre-push: the plugin changed, running its evals (several minutes)"
+# No shell is granted: every case only reads and answers (its allowed_tools: Read, Glob, Grep, Skill). A shell grant would also stop the
+# run on Windows, where Claude Code has no sandbox for one. A case that needs a shell must say so here and run on Mac or Linux.
+if grep -REl '^allowed_tools:.*(Bash|PowerShell|Write|Edit)' evals --include=prompt.md; then
+  echo "pre-push: the case above asks for a tool this check does not grant, so nothing was pushed."; exit 1; fi
+claude plugin eval . --eval-dir evals --tag release --trust-plugin --ablation none -j 4 --judge-model sonnet --no-publish --max-cost-usd 15 || {
   echo "pre-push: an eval failed, so nothing was pushed. Fix it, or read the report path above."; exit 1; }
 rm -rf evals/results

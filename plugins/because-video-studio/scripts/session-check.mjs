@@ -12,11 +12,11 @@ const CONFIG = join(homedir(), '.because-video-studio', 'config.json');
 let version = '?';
 try { version = JSON.parse(readFileSync(join(PLUGIN, '.claude-plugin', 'plugin.json'), 'utf8')).version; } catch {}
 
-// A Cloud session runs on a Linux machine Anthropic hosts, not on the person's computer: the render engine download is
-// blocked there and nothing it makes reaches their Documents folder. Stop before setup starts.
+// A Cloud session runs on a Linux machine Anthropic hosts, not on the person's computer. One job works there from start to
+// finish: an avatar reel (scripts/cloud-setup.mjs). Setup and every other video belong on their computer.
 // EVAL_CLOUD_SESSION lets claude plugin eval act out a Cloud session: it passes only EVAL_* variables to the plugin.
 if (process.env.CLAUDE_CODE_REMOTE === 'true' || process.env.EVAL_CLOUD_SESSION === 'true') {
-  console.log('[because-video-studio] This session runs in the Cloud, not on this person\'s computer, so the video studio cannot work here. If they ask for setup or a video, say in plain words: "This session is running in the cloud. Start a new session in Code, choose Local (not Cloud) and your Documents folder, then ask again." Do not run setup or any studio tool in this session.');
+  console.log('[because-video-studio] This session runs in the Cloud, not on this person\'s computer, so only one studio job works here: an avatar reel from a B1 Pages brief (the avatar-reel skill; read its references/cloud.md first). If they ask for setup or any other video, say only this, in plain words, without offering the avatar reel: "This session is running in the cloud. Start a new session in Code, choose Local (not Cloud) and your Documents folder, then ask again." Do not run setup.mjs or the setup skill in this session.');
   process.exit(0);
 }
 if (!existsSync(CONFIG)) {
@@ -40,7 +40,7 @@ if (key && cfg.workspace && existsSync(cfg.workspace)) {
 }
 if (cfg.setup_version !== version || !cfg.done) {
   const ask = cfg.music === undefined
-    ? ' This computer has not chosen its optional extras yet: ask only the extras question from the setup skill (real-instrument music, ElevenLabs voiceovers, Higgsfield shots), then run setup with those answers.'
+    ? ' This computer has not chosen its optional extras yet: ask only the extras question from the setup skill (real-instrument music, images and music with ChatGPT, ElevenLabs voiceovers, Higgsfield shots), then run setup with those answers.'
     : ' Run it quietly with the remembered choices (it only installs what changed).';
   console.log(`[because-video-studio] The plugin is ${version} but setup last ran for ${cfg.setup_version ?? 'nothing'}${cfg.done ? '' : ' and did not finish'}. Before the next video, run /because-video-studio:setup and tell the person in one line.${ask}`);
 }

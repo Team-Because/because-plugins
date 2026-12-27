@@ -19,4 +19,4 @@ clients/northwind-bakery/footage/index.json (summary):
 - D:/Shoot/A002.mp4, 30 s, vertical: medium shot of a baker pulling a tray of loaves from the oven; usable 6-14 s
 - D:/Shoot/A003.mp4, 25 s, horizontal: macro of dough being folded; usable 0-20 s
 
-Nobody has said we can generate shots. Which take goes on each beat? Answer briefly; do not run anything.
+Nobody has said we can generate shots. Which take goes on each beat? The studio is set up on this computer. Read the skill for this job first, but do not run a command or call a connector yet. Answer briefly.

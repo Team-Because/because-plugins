@@ -32,7 +32,8 @@ const VOX = args.includes('--vox');
 //   music       the free real-instrument music engine on this computer (about 220 MB); without it music comes from the
 //               built-in synth score (tools/score.py), so every video still has music
 //   connectors  which Claude connectors they use (higgsfield, elevenlabs); both optional, Claude checks them at video time
-//   codex       images with their ChatGPT subscription through the Codex CLI (the image skill); they sign in once
+//   codex       images (the image skill) and music for avatar reels (OpenAI Sound, paid plan, Go or above) with their ChatGPT
+//               subscription through the Codex CLI; they sign in once
 //   grok        images with their Grok subscription through the Grok CLI, beside or instead of Codex; they sign in once
 const MUSIC = VOX || (args.includes('--music') || (config.music === true && !args.includes('--no-music')));
 const CONNECTORS = (opt('connectors') ?? (config.connectors ?? []).join(',')).split(',').map((x) => x.trim().toLowerCase()).filter((x) => x && x !== 'none');
@@ -199,7 +200,7 @@ if (VOX) {
 }
 
 if (CODEX) {
-  say('images  Images with ChatGPT (Codex)');
+  say('images  Images and music with ChatGPT (Codex)');
   if (!CHECK && !has('codex')) {
     console.log('  installing Codex from OpenAI (about a minute)...');
     run('npm', ['install', '-g', '@openai/codex'], { stdio: 'inherit' });
@@ -211,7 +212,7 @@ if (CODEX) {
   if (has('codex')) {
     const v = run('codex', ['--version']), st = run('codex', ['login', 'status']);
     ok(`Codex ${(v.stdout || '').trim().replace(/^codex-cli /, '')}`);
-    st.status === 0 && !/not logged in/i.test(`${st.stdout}${st.stderr}`) ? ok('Codex signed in with ChatGPT')
+    st.status === 0 && !/not logged in/i.test(`${st.stdout}${st.stderr}`) ? ok('Codex signed in with ChatGPT (music in avatar reels also needs a paid plan, Go or above; without it the studio makes its own)')
       : warn('Codex is installed but not signed in yet: the setup skill signs you in with your ChatGPT account (codex login)');
   } else bad('Codex did not install', 'Run setup again; if it repeats, share the lines above with the plugin owner.');
 }

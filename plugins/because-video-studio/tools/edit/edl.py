@@ -103,7 +103,7 @@ def atempo(s):
 
 
 def render_cut(E, base, TW, TH, fps, out, draft):
-    args, fc, segs, t = ['ffmpeg', '-v', 'error', '-stats', '-y'], [], [], 0.0
+    args, fc, segs, t = ['ffmpeg', '-v', 'error', *(['-stats'] if sys.stderr.isatty() else []), '-y'], [], [], 0.0
     clips = E['clips']
     for i, c in enumerate(clips):
         src = str((base / c['src']).resolve()); p = probe(src)

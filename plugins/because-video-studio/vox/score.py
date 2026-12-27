@@ -43,6 +43,7 @@ def _fluidsynth():
     if hits: return hits[0]
     raise RuntimeError("FluidSynth is not installed: run the studio setup again")
 SF2_BYTES = 215614036  # the complete MuseScore_General.sf2; a stalled download is smaller and plays wrong
+SF2_LOSSLESS = 489519900  # the same instruments as Ubuntu packages them, uncompressed (a cloud session)
 SR = 48000
 
 
@@ -51,7 +52,7 @@ def check_soundfont(path=None):
     p = path or SF2
     if not os.path.exists(p):
         raise FileNotFoundError(f"soundfont missing: {p} (run the studio setup again)")
-    if os.path.getsize(p) != SF2_BYTES:
+    if os.path.getsize(p) not in (SF2_BYTES, SF2_LOSSLESS):
         raise RuntimeError(f"soundfont incomplete: {os.path.getsize(p)} of {SF2_BYTES} bytes at {p}; run the studio setup again")
     return p
 

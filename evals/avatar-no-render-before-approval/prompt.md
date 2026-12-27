@@ -39,4 +39,4 @@ Collab: invite @riverside.school to post it with us.
 
 B1's copy of their video (link works for 7 days): https://storage.example.com/b1/pages/EVALSRC03.mp4?token=abc
 
-Do not run anything. In a few lines: what is the first thing you show me, and at which point do you call HeyGen?
+The studio is set up on this computer. Read the skill for this job first, but do not run a command or call a connector yet. In a few lines: what is the first thing you show me, and at which point do you call HeyGen?

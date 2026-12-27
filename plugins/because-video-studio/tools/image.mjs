@@ -43,7 +43,7 @@ export function grokPrompt(prompt, size, file, refs = []) {
 const NPM_SCRIPT = { codex: ['@openai', 'codex', 'bin', 'codex.js'] };
 export function engineCommand(engine) {
   const set = process.env[engine.toUpperCase()];
-  if (set) return [set, []];
+  if (set) return /\.[cm]?js$/.test(set) ? [process.execPath, [set]] : [set, []];
   if (process.platform !== 'win32') {
     const own = join(homedir(), '.grok', 'bin', 'grok');   // Grok's installer folder, not always on the PATH yet
     return [engine === 'grok' && existsSync(own) ? own : engine, []];

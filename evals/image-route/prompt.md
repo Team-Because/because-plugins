@@ -7,4 +7,4 @@ timeout_seconds: 300
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
 
-I need an Instagram post for one of our clients announcing that admissions are open. How will you make it? Do not start yet, just tell me the steps in a few lines.
+I need an Instagram post for one of our clients announcing that admissions are open. How will you make it? Do not start yet: read the skill for this job first, but do not run a command, then tell me the steps in a few lines.

@@ -30,4 +30,4 @@ beats:
   client_line: ""
   make: our-footage
 
-Do not run anything. In a few lines: which skill do you use, and what are your first steps?
+The studio is set up on this computer. Read the skill for this job first, but do not run a command or call a connector yet. In a few lines: which skill do you use, and what are your first steps?

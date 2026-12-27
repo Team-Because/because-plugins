@@ -32,4 +32,4 @@ beats:
 
 I already ran `node tools/reel-kit.mjs ref northwind-bakery https://www.instagram.com/reel/EVALREF02/` and it failed: "ERROR: [Instagram] EVALREF02: Requested content is not available, rate-limit reached or login required".
 
-Do not run anything. In one or two lines: what exact command do you run next?
+The studio is set up on this computer. Read the skill for this job first, but do not run a command or call a connector yet. In one or two lines: what exact command do you run next?

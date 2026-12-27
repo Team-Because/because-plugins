@@ -41,4 +41,4 @@ B1's copy of their video (link works for 7 days): https://storage.example.com/b1
 
 B1 wrote this brief from the caption only; it did not watch the video.
 
-Do not run anything. In a few lines: what do you do about the clip times before you show me a storyboard?
+The studio is set up on this computer. Read the skill for this job first, but do not run a command or call a connector yet. In a few lines: what do you do about the clip times before you show me a storyboard?

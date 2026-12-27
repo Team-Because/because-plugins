@@ -43,4 +43,4 @@ The Video Studio and the editor decide the final storyboard and may change the s
 
 B1's copy of their video (link works for 7 days): https://storage.example.com/b1/pages/EVALSRC01.mp4?token=abc
 
-Do not run anything. In a few lines: which skill do you use, and what are your first steps?
+The studio is set up on this computer. Read the skill for this job first, but do not run a command or call a connector yet. In a few lines: which skill do you use, and what are your first steps?
